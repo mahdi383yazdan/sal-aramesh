@@ -133,7 +133,7 @@
       letter-spacing: 1px;
     }
 
-    /* Cover Image */
+    /* Cover Photo */
     .art-wrapper {
       position: relative;
       width: 215px;
@@ -164,27 +164,14 @@
       to { transform: rotate(360deg); }
     }
 
-    .cover-frame {
+    .art-img {
       width: 205px;
       height: 205px;
       border-radius: 50%;
-      overflow: hidden;
-      border: 2px solid rgba(223, 176, 119, 0.32);
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), 0 0 30px rgba(223, 176, 119, 0.14);
-      background: radial-gradient(circle at 50% 35%, #3a2347, #160d1f);
-    }
-
-    .cover-photo {
-      width: 100%;
-      height: 100%;
       object-fit: cover;
       object-position: center;
       display: block;
-      transition: transform 0.8s ease;
-    }
-
-    body.playing .cover-photo {
-      transform: scale(1.04);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), 0 0 30px rgba(223, 176, 119, 0.14);
     }
 
     /* Waveform */
@@ -370,12 +357,10 @@
       <span class="date-num">۲۰/۹/۱۴۰۴</span>
     </p>
 
-    <!-- Custom Cover Image -->
+    <!-- Cover Photo -->
     <div class="art-wrapper">
       <div class="art-halo"></div>
-      <div class="cover-frame">
-        <img id="coverImg" class="cover-photo" src="cover.jpg" alt="سال آرامش" />
-      </div>
+      <img id="coverImg" class="art-img" src="cover.jpg" alt="سال آرامش" />
     </div>
 
     <!-- Animated Audio Waveform -->
@@ -642,320 +627,4 @@
     animateParticles();
   </script>
 </body>
-</html>e;
-      inset: -6px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(243, 207, 160, 0.45);
-      animation: pulseRing 2.2s ease-out infinite;
-    }
-
-    body.playing .play-btn::after {
-      animation: none;
-      opacity: 0;
-    }
-
-    @keyframes pulseRing {
-      0% { transform: scale(0.96); opacity: 0.75; }
-      100% { transform: scale(1.24); opacity: 0; }
-    }
-
-    .play-btn:active {
-      transform: scale(0.93);
-    }
-
-    .play-btn svg {
-      width: 28px;
-      height: 28px;
-      fill: currentColor;
-    }
-
-    .status-note {
-      font-size: 0.84rem;
-      color: var(--text-soft);
-      min-height: 22px;
-    }
-
-    .status-note.error {
-      color: #f3a6ae;
-    }
-
-    .footer-heart {
-      margin-top: 14px;
-      font-size: 0.75rem;
-      color: rgba(248, 227, 196, 0.42);
-    }
-  </style>
-</head>
-<body>
-
-  <canvas id="particles"></canvas>
-  <div class="ambient-glow"></div>
-
-  <button type="button" class="start-overlay" id="startOverlay" aria-label="شروع پخش پادکست">
-    <div class="start-pulse">
-      <svg viewBox="0 0 24 24">
-        <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/>
-      </svg>
-    </div>
-    <div class="start-title">سال آرامش</div>
-    <p class="start-hint">
-      هندزفری رو بذار و صفحه رو لمس کن...
-    </p>
-  </button>
-
-  <main class="card">
-    <div class="badge">✦ اولین سالگردِ ما ✦</div>
-    <h1>سال آرامش</h1>
-    <p class="subtitle">
-      <span>شروع عاشقی:</span>
-      <span class="date-num">۲۰/۹/۱۴۰۴</span>
-    </p>
-
-    <div class="art-wrapper">
-      <div class="art-halo"></div>
-      <div class="cover-frame">
-        <img id="coverImg" class="cover-photo" src="cover.jpg" alt="سال آرامش" />
-      </div>
-    </div>
-
-    <div class="wave-container">
-      <canvas id="waveform"></canvas>
-    </div>
-
-    <audio id="podcast" src="voice.mp3" preload="auto" playsinline></audio>
-
-    <div class="progress-area">
-      <input type="range" id="seekBar" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="نوار زمان صوت" />
-      <div class="time-row">
-        <span id="currentTime">۰:۰۰</span>
-        <span id="durationTime">۰:۰۰</span>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button type="button" class="skip-btn" id="backBtn" aria-label="۱۰ ثانیه عقب">۱۰-</button>
-
-      <button type="button" class="play-btn" id="playBtn" aria-label="پخش یا توقف">
-        <svg id="playIcon" viewBox="0 0 24 24">
-          <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/>
-        </svg>
-        <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;">
-          <rect x="6" y="4.5" width="4.2" height="15" rx="1.5"/>
-          <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.5"/>
-        </svg>
-      </button>
-
-      <button type="button" class="skip-btn" id="fwdBtn" aria-label="۱۰ ثانیه جلو">۱۰+</button>
-    </div>
-
-    <p class="status-note" id="statusNote">آروم گوش بده و عکس‌ها رو ببین...</p>
-    <div class="footer-heart">ساخته‌شده با عشق برای تو ♥</div>
-  </main>
-
-  <script>
-    const audio = document.getElementById('podcast');
-    const startOverlay = document.getElementById('startOverlay');
-    const playBtn = document.getElementById('playBtn');
-    const playIcon = document.getElementById('playIcon');
-    const pauseIcon = document.getElementById('pauseIcon');
-    const backBtn = document.getElementById('backBtn');
-    const fwdBtn = document.getElementById('fwdBtn');
-    const seekBar = document.getElementById('seekBar');
-    const currentTimeEl = document.getElementById('currentTime');
-    const durationTimeEl = document.getElementById('durationTime');
-    const statusNote = document.getElementById('statusNote');
-    const coverImg = document.getElementById('coverImg');
-
-    /* جستجوی خودکار پسوند عکس کاور */
-    const coverCandidates = ['cover.JPG', 'cover.jpeg', 'cover.JPEG', 'cover.png', 'cover.PNG', 'cover.webp'];
-    let coverTryIndex = 0;
-    coverImg.addEventListener('error', () => {
-      if (coverTryIndex < coverCandidates.length) {
-        coverImg.src = coverCandidates[coverTryIndex++];
-      }
-    });
-
-    /* جستجوی خودکار حالت‌های مختلف اسم فایل صوتی */
-    const audioCandidates = ['Voice.mp3', 'voice.MP3', 'Voice.MP3', 'voice.m4a', 'voice.ogg'];
-    let audioTryIndex = 0;
-    let userWantedPlay = false;
-
-    audio.addEventListener('error', () => {
-      if (audioTryIndex < audioCandidates.length) {
-        audio.src = audioCandidates[audioTryIndex++];
-        audio.load();
-        if (userWantedPlay) {
-          audio.play().catch(() => {});
-        }
-      } else {
-        setPlayingState(false);
-        statusNote.classList.add('error');
-        statusNote.textContent = 'فایل صوتی voice.mp3 پیدا نشد؛ اسم فایل رو تو گیت‌هاب چک کن.';
-      }
-    });
-
-    let isPlaying = false;
-    let isSeeking = false;
-
-    function toPersianDigits(str) {
-      const digits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
-      return String(str).replace(/\d/g, d => digits[d]);
-    }
-
-    function formatTime(sec) {
-      if (!isFinite(sec) || sec < 0) return '۰:۰۰';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return toPersianDigits(`${m}:${s < 10 ? '0' : ''}${s}`);
-    }
-
-    function updateSeekVisual(percent) {
-      seekBar.style.setProperty('--progress', `${percent}%`);
-    }
-
-    function setPlayingState(playing) {
-      isPlaying = playing;
-      document.body.classList.toggle('playing', playing);
-      playIcon.style.display = playing ? 'none' : 'block';
-      pauseIcon.style.display = playing ? 'block' : 'none';
-      if (playing) {
-        startOverlay.classList.add('hidden');
-        statusNote.classList.remove('error');
-        statusNote.textContent = 'آروم گوش بده و عکس‌ها رو ببین...';
-      }
-    }
-
-    function startPlayback() {
-      userWantedPlay = true;
-      startOverlay.classList.add('hidden');
-      statusNote.classList.remove('error');
-      statusNote.textContent = 'در حال بارگذاری صدا...';
-
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise.then(() => {
-          setPlayingState(true);
-        }).catch(() => {
-          if (audio.error) {
-            statusNote.classList.add('error');
-            statusNote.textContent = 'فایل صوتی voice.mp3 پیدا نشد؛ اسم فایل رو تو گیت‌هاب چک کن.';
-          } else {
-            statusNote.textContent = 'دوباره دکمه پخش وسط صفحه رو بزن.';
-          }
-        });
-      }
-    }
-
-    /* تلاش برای پخش خودکار در لحظه باز شدن */
-    window.addEventListener('load', () => {
-      const p = audio.play();
-      if (p !== undefined) {
-        p.then(() => setPlayingState(true)).catch(() => {});
-      }
-    });
-
-    /* باز شدن فوری صفحه به محض لمس پرده شروع */
-    startOverlay.addEventListener('click', startPlayback);
-
-    playBtn.addEventListener('click', () => {
-      if (audio.paused) {
-        startPlayback();
-      } else {
-        userWantedPlay = false;
-        audio.pause();
-        setPlayingState(false);
-        statusNote.textContent = 'متوقف شد — هر وقت آماده بودی ادامه بده';
-      }
-    });
-
-    audio.addEventListener('playing', () => setPlayingState(true));
-    audio.addEventListener('waiting', () => {
-      if (userWantedPlay) {
-        statusNote.textContent = 'در حال بارگذاری صدا...';
-      }
-    });
-
-    backBtn.addEventListener('click', () => {
-      audio.currentTime = Math.max(0, audio.currentTime - 10);
-    });
-
-    fwdBtn.addEventListener('click', () => {
-      if (isFinite(audio.duration)) {
-        audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
-      }
-    });
-
-    audio.addEventListener('loadedmetadata', () => {
-      durationTimeEl.textContent = formatTime(audio.duration);
-    });
-
-    audio.addEventListener('timeupdate', () => {
-      if (!isSeeking && isFinite(audio.duration) && audio.duration > 0) {
-        const pct = (audio.currentTime / audio.duration) * 100;
-        seekBar.value = pct;
-        updateSeekVisual(pct);
-        currentTimeEl.textContent = formatTime(audio.currentTime);
-      }
-    });
-
-    seekBar.addEventListener('input', () => {
-      isSeeking = true;
-      const pct = parseFloat(seekBar.value);
-      updateSeekVisual(pct);
-      if (isFinite(audio.duration)) {
-        currentTimeEl.textContent = formatTime((pct / 100) * audio.duration);
-      }
-    });
-
-    seekBar.addEventListener('change', () => {
-      if (isFinite(audio.duration)) {
-        audio.currentTime = (parseFloat(seekBar.value) / 100) * audio.duration;
-      }
-      isSeeking = false;
-    });
-
-    audio.addEventListener('ended', () => {
-      userWantedPlay = false;
-      setPlayingState(false);
-      statusNote.textContent = 'اولین سالگردمون مبارک • تا همیشه کنارتم ♥';
-    });
-
-    /* --- موج صدا --- */
-    const waveCanvas = document.getElementById('waveform');
-    const wCtx = waveCanvas.getContext('2d');
-    const barCount = 37;
-    const barHeights = new Array(barCount).fill(4);
-    let waveTime = 0;
-
-    function resizeWave() {
-      const dpr = window.devicePixelRatio || 1;
-      const rect = waveCanvas.getBoundingClientRect();
-      waveCanvas.width = rect.width * dpr;
-      waveCanvas.height = rect.height * dpr;
-      wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resizeWave();
-    window.addEventListener('resize', resizeWave);
-
-    function drawRoundedBar(ctx, x, y, w, h, r) {
-      const radius = Math.min(r, w / 2, h / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.arcTo(x + w, y, x + w, y + h, radius);
-      ctx.arcTo(x + w, y + h, x, y + h, radius);
-      ctx.arcTo(x, y + h, x, y, radius);
-      ctx.arcTo(x, y, x + w, y, radius);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    function drawWave() {
-      const rect = waveCanvas.getBoundingClientRect();
-      const W = rect.width;
-      const H = rect.height;
-      wCtx.clearRect(0, 0, W, H);
-
-      waveTime += isPlaying ? 0.085 : 0.02;
-
-      const gap = 4.5;
-      const barWidth = Math.max(2.6
+</html>
