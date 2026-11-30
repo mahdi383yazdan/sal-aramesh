@@ -71,12 +71,12 @@
       50% { transform: translate(-50%, -50%) scale(1.22); opacity: 1; }
     }
 
-    /* پرده شروع رمانتیک (در صورتی که گوشی پخش خودکار را ببندد) */
+    /* پرده شروع */
     .start-overlay {
       position: fixed;
       inset: 0;
       z-index: 20;
-      background: radial-gradient(circle at 50% 45%, rgba(42, 26, 53, 0.92) 0%, rgba(14, 10, 20, 0.97) 100%);
+      background: radial-gradient(circle at 50% 45%, rgba(42, 26, 53, 0.94) 0%, rgba(14, 10, 20, 0.98) 100%);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       display: flex;
@@ -86,7 +86,12 @@
       text-align: center;
       padding: 24px;
       cursor: pointer;
-      transition: opacity 0.7s ease, visibility 0.7s ease;
+      touch-action: manipulation;
+      border: none;
+      width: 100%;
+      height: 100%;
+      font-family: inherit;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
     }
 
     .start-overlay.hidden {
@@ -438,8 +443,7 @@
   <canvas id="particles"></canvas>
   <div class="ambient-glow"></div>
 
-  <!-- پرده شروع برای گوشی‌هایی که پخش خودکار را مسدود می‌کنند -->
-  <div class="start-overlay" id="startOverlay">
+  <button type="button" class="start-overlay" id="startOverlay" aria-label="شروع پخش پادکست">
     <div class="start-pulse">
       <svg viewBox="0 0 24 24">
         <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/>
@@ -449,7 +453,7 @@
     <p class="start-hint">
       هندزفری رو بذار و صفحه رو لمس کن...
     </p>
-  </div>
+  </button>
 
   <main class="card">
     <div class="badge">✦ اولین سالگردِ ما ✦</div>
@@ -459,7 +463,6 @@
       <span class="date-num">۲۰/۹/۱۴۰۴</span>
     </p>
 
-    <!-- عکس کاور اختصاصی شما -->
     <div class="art-wrapper">
       <div class="art-halo"></div>
       <div class="cover-frame">
@@ -467,17 +470,12 @@
       </div>
     </div>
 
-    <!-- موج گرافیکی زنده -->
     <div class="wave-container">
       <canvas id="waveform"></canvas>
     </div>
 
-    <!-- فایل صوتی -->
-    <audio id="podcast" preload="auto" autoplay playsinline>
-      <source src="voice.mp3" type="audio/mpeg" />
-    </audio>
+    <audio id="podcast" src="voice.mp3" preload="auto" playsinline></audio>
 
-    <!-- نوار زمان -->
     <div class="progress-area">
       <input type="range" id="seekBar" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="نوار زمان صوت" />
       <div class="time-row">
@@ -486,11 +484,10 @@
       </div>
     </div>
 
-    <!-- کنترل‌ها -->
     <div class="controls">
-      <button class="skip-btn" id="backBtn" aria-label="۱۰ ثانیه عقب">۱۰-</button>
+      <button type="button" class="skip-btn" id="backBtn" aria-label="۱۰ ثانیه عقب">۱۰-</button>
 
-      <button class="play-btn" id="playBtn" aria-label="پخش یا توقف">
+      <button type="button" class="play-btn" id="playBtn" aria-label="پخش یا توقف">
         <svg id="playIcon" viewBox="0 0 24 24">
           <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/>
         </svg>
@@ -500,7 +497,7 @@
         </svg>
       </button>
 
-      <button class="skip-btn" id="fwdBtn" aria-label="۱۰ ثانیه جلو">۱۰+</button>
+      <button type="button" class="skip-btn" id="fwdBtn" aria-label="۱۰ ثانیه جلو">۱۰+</button>
     </div>
 
     <p class="status-note" id="statusNote">آروم گوش بده و عکس‌ها رو ببین...</p>
@@ -521,12 +518,31 @@
     const statusNote = document.getElementById('statusNote');
     const coverImg = document.getElementById('coverImg');
 
-    /* جستجوی خودکار پسوند عکس کاور (jpg, jpeg, png, webp) */
-    const coverCandidates = ['cover.JPG', 'cover.jpeg', 'cover.png', 'cover.PNG', 'cover.webp'];
+    /* جستجوی خودکار پسوند عکس کاور */
+    const coverCandidates = ['cover.JPG', 'cover.jpeg', 'cover.JPEG', 'cover.png', 'cover.PNG', 'cover.webp'];
     let coverTryIndex = 0;
     coverImg.addEventListener('error', () => {
       if (coverTryIndex < coverCandidates.length) {
         coverImg.src = coverCandidates[coverTryIndex++];
+      }
+    });
+
+    /* جستجوی خودکار حالت‌های مختلف اسم فایل صوتی */
+    const audioCandidates = ['Voice.mp3', 'voice.MP3', 'Voice.MP3', 'voice.m4a', 'voice.ogg'];
+    let audioTryIndex = 0;
+    let userWantedPlay = false;
+
+    audio.addEventListener('error', () => {
+      if (audioTryIndex < audioCandidates.length) {
+        audio.src = audioCandidates[audioTryIndex++];
+        audio.load();
+        if (userWantedPlay) {
+          audio.play().catch(() => {});
+        }
+      } else {
+        setPlayingState(false);
+        statusNote.classList.add('error');
+        statusNote.textContent = 'فایل صوتی voice.mp3 پیدا نشد؛ اسم فایل رو تو گیت‌هاب چک کن.';
       }
     });
 
@@ -554,50 +570,60 @@
       document.body.classList.toggle('playing', playing);
       playIcon.style.display = playing ? 'none' : 'block';
       pauseIcon.style.display = playing ? 'block' : 'none';
-      statusNote.classList.remove('error');
       if (playing) {
         startOverlay.classList.add('hidden');
+        statusNote.classList.remove('error');
         statusNote.textContent = 'آروم گوش بده و عکس‌ها رو ببین...';
       }
     }
 
-    /* تلاش برای پخش خودکار به محض باز شدن صفحه */
-    function tryAutoPlay() {
+    function startPlayback() {
+      userWantedPlay = true;
+      startOverlay.classList.add('hidden');
+      statusNote.classList.remove('error');
+      statusNote.textContent = 'در حال بارگذاری صدا...';
+
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise.then(() => {
           setPlayingState(true);
         }).catch(() => {
-          // مرورگر اجازه پخش خودکار نداد؛ پرده شروع باز می‌ماند تا با یک لمس پخش شود
+          if (audio.error) {
+            statusNote.classList.add('error');
+            statusNote.textContent = 'فایل صوتی voice.mp3 پیدا نشد؛ اسم فایل رو تو گیت‌هاب چک کن.';
+          } else {
+            statusNote.textContent = 'دوباره دکمه پخش وسط صفحه رو بزن.';
+          }
         });
       }
     }
 
-    window.addEventListener('DOMContentLoaded', tryAutoPlay);
-
-    /* با لمس هر جای پرده شروع، صدا بلافاصله پخش می‌شود */
-    startOverlay.addEventListener('click', () => {
-      audio.play().then(() => {
-        setPlayingState(true);
-      }).catch(() => {
-        startOverlay.classList.add('hidden');
-        statusNote.classList.add('error');
-        statusNote.textContent = 'فایل صوتی voice.mp3 پیدا نشد یا هنوز آماده نیست.';
-      });
+    /* تلاش برای پخش خودکار در لحظه باز شدن */
+    window.addEventListener('load', () => {
+      const p = audio.play();
+      if (p !== undefined) {
+        p.then(() => setPlayingState(true)).catch(() => {});
+      }
     });
+
+    /* باز شدن فوری صفحه به محض لمس پرده شروع */
+    startOverlay.addEventListener('click', startPlayback);
 
     playBtn.addEventListener('click', () => {
       if (audio.paused) {
-        audio.play().then(() => {
-          setPlayingState(true);
-        }).catch(() => {
-          statusNote.classList.add('error');
-          statusNote.textContent = 'فایل صوتی voice.mp3 پیدا نشد یا هنوز آماده نیست.';
-        });
+        startPlayback();
       } else {
+        userWantedPlay = false;
         audio.pause();
         setPlayingState(false);
         statusNote.textContent = 'متوقف شد — هر وقت آماده بودی ادامه بده';
+      }
+    });
+
+    audio.addEventListener('playing', () => setPlayingState(true));
+    audio.addEventListener('waiting', () => {
+      if (userWantedPlay) {
+        statusNote.textContent = 'در حال بارگذاری صدا...';
       }
     });
 
@@ -641,6 +667,7 @@
     });
 
     audio.addEventListener('ended', () => {
+      userWantedPlay = false;
       setPlayingState(false);
       statusNote.textContent = 'اولین سالگردمون مبارک • تا همیشه کنارتم ♥';
     });
@@ -683,23 +710,4 @@
       waveTime += isPlaying ? 0.085 : 0.02;
 
       const gap = 4.5;
-      const barWidth = Math.max(2.6, (W - gap * (barCount - 1)) / barCount);
-      const totalWidth = barCount * barWidth + (barCount - 1) * gap;
-      const startX = (W - totalWidth) / 2;
-
-      const grad = wCtx.createLinearGradient(startX, 0, startX + totalWidth, 0);
-      grad.addColorStop(0, 'rgba(212, 132, 143, 0.75)');
-      grad.addColorStop(0.5, 'rgba(248, 227, 196, 0.96)');
-      grad.addColorStop(1, 'rgba(223, 176, 119, 0.78)');
-      wCtx.fillStyle = grad;
-
-      for (let i = 0; i < barCount; i++) {
-        const norm = (i / (barCount - 1)) * 2 - 1;
-        const envelope = Math.cos(norm * Math.PI * 0.5);
-
-        let target;
-        if (isPlaying) {
-          const wave1 = Math.sin(waveTime * 1.4 + i * 0.45);
-          const wave2 = Math.cos(waveTime * 2.1 - i * 0.32);
-          const wave3 = Math.sin(waveTime * 0.9 + i * 0.85);
-          const energy = (wa
+      const barWidth = Math.max(2.6
